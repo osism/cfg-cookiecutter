@@ -4,7 +4,7 @@ click==8.5.1
 cookiecutter==2.7.1
 cryptography==51.0.1
 loguru==0.8.0
-oslo.utils==10.3.0
+oslo.utils==10.4.0
 paramiko==5.1.0
 passlib==1.9.6
 pwgen==0.8.2.post0
