@@ -1,0 +1,27 @@
+---
+- name: Bootstrap OpenStack resources
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create public network
+      openstack.cloud.network:
+        cloud: admin
+        name: public
+        external: true
+        provider_network_type: flat
+        provider_physical_network: physnet1
+        mtu: 1500  # See "MTU Considerations" in https://osism.tech/docs/guides/configuration-guide/openstack/neutron
+
+    - name: Create first public subnet
+      openstack.cloud.subnet:
+        cloud: admin
+        name: public-001
+        network_name: public
+        enable_dhcp: false
+        # NOTE: Replace the rfc5737 example CIDR and IPs below
+        # with actual values for your neutron provider network
+        cidr: 203.0.113.0/24
+        gateway_ip: 203.0.113.1
+        allocation_pool_start: 203.0.113.11
+        allocation_pool_end: 203.0.113.254
