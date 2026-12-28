@@ -1,6 +1,7 @@
 ---
 exclude_paths:
   - \{\{cookiecutter.project_name\}\}/environments/openstack/configuration.yml
+  - \{\{cookiecutter.project_name\}\}/environments/openstack/playbook-bootstrap.yml
   - \{\{cookiecutter.project_name\}\}/environments/ceph/configuration.yml
   - \{\{cookiecutter.project_name\}\}/environments/manager/configuration.yml
   - \{\{cookiecutter.project_name\}\}/environments/kolla/configuration.yml

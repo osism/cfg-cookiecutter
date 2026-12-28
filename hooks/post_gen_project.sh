@@ -47,13 +47,12 @@ if [[ {{ cookiecutter.with_ceph }} == 0 ]]; then
 
     rm -rf environments/kolla/files/overlays/manila
 
-    rm -rf environments/kolla/files/overlays/glance
-    rm -rf environments/kolla/files/overlays/glance-api
+    rm -rf environments/kolla/files/overlays/glance/ceph.client.glance.keyring
+    rm -rf environments/kolla/files/overlays/glance/ceph.conf
 
     rm -rf environments/kolla/files/overlays/cinder/cinder-backup
     rm -rf environments/kolla/files/overlays/cinder/cinder-volume
     rm -f environments/kolla/files/overlays/cinder/ceph.conf
-    rm -f environments/kolla/files/overlays/cinder/cinder-volume.conf
 
     rm -rf environments/kolla/files/overlays/nova/ceph.conf
     rm -rf environments/kolla/files/overlays/nova/ceph.client.cinder.keyring

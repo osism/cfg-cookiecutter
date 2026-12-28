@@ -25,3 +25,31 @@
         gateway_ip: 203.0.113.1
         allocation_pool_start: 203.0.113.11
         allocation_pool_end: 203.0.113.254
+
+{% if cookiecutter.glance_backed_by_cinder | int %}
+{% raw %}
+    - name: Create glance store cinder volume types
+      vars:
+        stores:
+          - name: glance-cinder-backend
+            volume_backend_name: volumes
+      block:
+        - name: Create private volume type
+          openstack.cloud.volume_type:
+            cloud: admin
+            name: "{{ item.name }}"
+            description: "Used by glance store {{ item.name }}"
+            is_public: false
+            extra_specs:
+              volume_backend_name: "{{ item.volume_backend_name }}"
+              multiattach: '<is> True'
+          loop: "{{ stores }}"
+        - name: Add access for service project to volume type
+          openstack.cloud.volume_type_access:
+            cloud: admin
+            name: "{{ item }}"
+            project: service
+            project_domain: Default
+          loop: "{{ stores }}"
+{% endraw %}
+{% endif %}
