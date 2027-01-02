@@ -1,0 +1,6 @@
+{% if cookiecutter.glance_backed_by_cinder | int %}
+# NOTE: Cinder requires image volumes to be in disk_format RAW. Interoperable
+# image upload is configured to automatically convert images to raw. Restrict
+# direct upload to admins and services
+upload_image: "role:admin or service_roles:service"
+{% endif %}

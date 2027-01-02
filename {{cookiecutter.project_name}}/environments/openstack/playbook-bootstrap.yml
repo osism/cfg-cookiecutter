@@ -1,0 +1,55 @@
+---
+- name: Bootstrap OpenStack resources
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  tasks:
+    - name: Create public network
+      openstack.cloud.network:
+        cloud: admin
+        name: public
+        external: true
+        provider_network_type: flat
+        provider_physical_network: physnet1
+        mtu: 1500  # See "MTU Considerations" in https://osism.tech/docs/guides/configuration-guide/openstack/neutron
+
+    - name: Create first public subnet
+      openstack.cloud.subnet:
+        cloud: admin
+        name: public-001
+        network_name: public
+        enable_dhcp: false
+        # NOTE: Replace the rfc5737 example CIDR and IPs below
+        # with actual values for your neutron provider network
+        cidr: 203.0.113.0/24
+        gateway_ip: 203.0.113.1
+        allocation_pool_start: 203.0.113.11
+        allocation_pool_end: 203.0.113.254
+
+{% if cookiecutter.glance_backed_by_cinder | int %}
+{% raw %}
+    - name: Create glance store cinder volume types
+      vars:
+        stores:
+          - name: glance-cinder-backend
+            volume_backend_name: volumes
+      block:
+        - name: Create private volume type
+          openstack.cloud.volume_type:
+            cloud: admin
+            name: "{{ item.name }}"
+            description: "Used by glance store {{ item.name }}"
+            is_public: false
+            extra_specs:
+              volume_backend_name: "{{ item.volume_backend_name }}"
+              multiattach: '<is> True'
+          loop: "{{ stores }}"
+        - name: Add access for service project to volume type
+          openstack.cloud.volume_type_access:
+            cloud: admin
+            name: "{{ item }}"
+            project: service
+            project_domain: Default
+          loop: "{{ stores }}"
+{% endraw %}
+{% endif %}

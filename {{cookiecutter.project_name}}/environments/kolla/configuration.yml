@@ -68,6 +68,9 @@ designate_ns_record: openstack.{{cookiecutter.domain}}
 # on another port; set it in that host's host_vars:
 # ceilometer_central_prometheus_exporter_port: "9182"
 
+{% if cookiecutter.glance_backed_by_cinder | int %}
+glance_default_backend: cinder
+{% endif %}
 {%- if cookiecutter.with_ceph|int %}
 
 ##########################################################
@@ -92,6 +95,26 @@ cinder_backup_driver: "ceph"
 glance_backend_file: "no"
 
 ceph_nova_user: nova
+
+{% if cookiecutter.glance_backed_by_cinder | int %}
+{% raw -%}
+# NOTE: Append disabled ceph backend for cinder in order to copy the cinder
+# keyring
+glance_ceph_backends:
+  - name: "rbd"
+    type: "rbd"
+    cluster: "{{ ceph_cluster }}"
+    pool: "{{ ceph_glance_pool_name }}"
+    user: "{{ ceph_glance_user }}"
+    enabled: "{{ glance_backend_ceph | bool }}"
+  - name: "cinder-keyring-only"
+    type: "rbd"
+    cluster: "{{ ceph_cluster }}"
+    pool: "{{ ceph_cinder_pool_name }}"
+    user: "{{ ceph_cinder_user }}"
+    enabled: false
+{%- endraw %}
+{% endif %}
 
 # NOTE: public_network from environments/ceph/configuration.yml
 ceph_public_network: {{cookiecutter.ceph_network}}
